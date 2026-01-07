@@ -1,0 +1,5 @@
+{
+  "name": "Gold Regime Correlation Analyzer",
+  "description": "A multi-asset investment tool for analyzing returns and correlation dynamics of Gold, Treasuries, and World Equities across different macroeconomic regimes.",
+  "requestFramePermissions": []
+}
