@@ -20,8 +20,6 @@ const SummaryDashboard: React.FC<Props> = ({ priceData, regimes }) => {
       let allTreasuryReturns: number[] = [];
       
       regimePeriods.forEach(p => {
-        // Find all data points within this instance of the regime
-        // We only take points where a return was successfully calculated (i.e. not the very first data point in existence)
         const slice = priceData.filter(d => 
           d.date >= p.startDate && 
           d.date <= p.endDate && 
@@ -41,7 +39,8 @@ const SummaryDashboard: React.FC<Props> = ({ priceData, regimes }) => {
         equityReturn: calculateAnnualizedReturnFromLogs(allEquityReturns) * 100,
         treasuryReturn: calculateAnnualizedReturnFromLogs(allTreasuryReturns) * 100,
         goldEquityCorr: calculatePearsonCorrelation(allGoldReturns, allEquityReturns),
-        goldTreasuryCorr: calculatePearsonCorrelation(allGoldReturns, allTreasuryReturns)
+        goldTreasuryCorr: calculatePearsonCorrelation(allGoldReturns, allTreasuryReturns),
+        equityTreasuryCorr: calculatePearsonCorrelation(allEquityReturns, allTreasuryReturns)
       };
     });
   }, [priceData, regimes]);
@@ -57,15 +56,15 @@ const SummaryDashboard: React.FC<Props> = ({ priceData, regimes }) => {
           <div className="h-[400px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={summaryStats}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="regime" axisLine={false} tickLine={false} />
-                <YAxis axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                <XAxis dataKey="regime" axisLine={false} tickLine={false} fontSize={12} />
+                <YAxis axisLine={false} tickLine={false} fontSize={12} />
                 <Tooltip 
-                  cursor={{fill: '#f1f5f9'}}
-                  contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}} 
+                  cursor={{fill: '#f8fafc'}}
+                  contentStyle={{borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)'}} 
                   formatter={(value: number) => value.toFixed(2) + '%'}
                 />
-                <Legend iconType="circle" />
+                <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px' }} />
                 <Bar name="Gold" dataKey="goldReturn" fill="#eab308" radius={[4, 4, 0, 0]} />
                 <Bar name="World Equities" dataKey="equityReturn" fill="#3b82f6" radius={[4, 4, 0, 0]} />
                 <Bar name="Treasuries" dataKey="treasuryReturn" fill="#ef4444" radius={[4, 4, 0, 0]} />
@@ -77,30 +76,37 @@ const SummaryDashboard: React.FC<Props> = ({ priceData, regimes }) => {
         <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
           <h2 className="text-lg font-bold text-slate-800 mb-6 flex items-center">
             <i className="fas fa-link text-blue-600 mr-2"></i>
-            Gold Correlation Dynamics
+            Asset Correlation Dynamics
           </h2>
           <div className="h-[400px]">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart data={summaryStats}>
                 <PolarGrid stroke="#e2e8f0" />
-                <PolarAngleAxis dataKey="regime" />
-                <PolarRadiusAxis angle={30} domain={[-1, 1]} />
+                <PolarAngleAxis dataKey="regime" fontSize={11} />
+                <PolarRadiusAxis angle={30} domain={[-1, 1]} stroke="#94a3b8" />
                 <Radar
-                  name="Gold vs Equities"
+                  name="Gold / Equity"
                   dataKey="goldEquityCorr"
-                  stroke="#3b82f6"
-                  fill="#3b82f6"
-                  fillOpacity={0.4}
+                  stroke="#eab308"
+                  fill="#eab308"
+                  fillOpacity={0.2}
                 />
                 <Radar
-                  name="Gold vs Treasuries"
+                  name="Gold / Treasury"
                   dataKey="goldTreasuryCorr"
                   stroke="#ef4444"
                   fill="#ef4444"
-                  fillOpacity={0.4}
+                  fillOpacity={0.2}
+                />
+                <Radar
+                  name="Equity / Treasury"
+                  dataKey="equityTreasuryCorr"
+                  stroke="#3b82f6"
+                  fill="#3b82f6"
+                  fillOpacity={0.2}
                 />
                 <Tooltip />
-                <Legend />
+                <Legend iconType="circle" />
               </RadarChart>
             </ResponsiveContainer>
           </div>
@@ -109,17 +115,18 @@ const SummaryDashboard: React.FC<Props> = ({ priceData, regimes }) => {
 
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div className="p-6 border-b border-slate-200">
-          <h2 className="text-lg font-bold text-slate-800">Gold Statistics Across Macro Environments</h2>
+          <h2 className="text-lg font-bold text-slate-800">Cross-Asset Statistics Across Regimes</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
               <tr className="bg-slate-50 text-slate-500 text-xs uppercase font-bold tracking-wider">
                 <th className="px-6 py-4">Macro Regime</th>
-                <th className="px-6 py-4 text-right">Gold Ann. Return</th>
-                <th className="px-6 py-4 text-right">Equity Ann. Return</th>
-                <th className="px-6 py-4 text-right">Corr (Gold-Equity)</th>
-                <th className="px-6 py-4 text-right">Corr (Gold-Treasury)</th>
+                <th className="px-6 py-4 text-right">Gold Ann.</th>
+                <th className="px-6 py-4 text-right">Equity Ann.</th>
+                <th className="px-6 py-4 text-right">Corr (G-E)</th>
+                <th className="px-6 py-4 text-right">Corr (G-T)</th>
+                <th className="px-6 py-4 text-right">Corr (E-T)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
@@ -132,8 +139,9 @@ const SummaryDashboard: React.FC<Props> = ({ priceData, regimes }) => {
                   <td className={`px-6 py-4 text-right font-medium ${stat.equityReturn >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
                     {stat.equityReturn.toFixed(2)}%
                   </td>
-                  <td className="px-6 py-4 text-right text-slate-600">{stat.goldEquityCorr.toFixed(2)}</td>
-                  <td className="px-6 py-4 text-right text-slate-600">{stat.goldTreasuryCorr.toFixed(2)}</td>
+                  <td className="px-6 py-4 text-right text-slate-600 font-medium">{stat.goldEquityCorr.toFixed(2)}</td>
+                  <td className="px-6 py-4 text-right text-slate-600 font-medium">{stat.goldTreasuryCorr.toFixed(2)}</td>
+                  <td className="px-6 py-4 text-right text-slate-600 font-medium">{stat.equityTreasuryCorr.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>

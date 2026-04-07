@@ -1,13 +1,19 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { parseData } from './utils/dataParser';
 import SummaryDashboard from './components/SummaryDashboard';
 import RegimeDetail from './components/RegimeDetail';
+import PortfolioOptimizer from './components/PortfolioOptimizer';
+import DataUpload from './components/DataUpload';
+import StatisticalRegimeModel from './components/StatisticalRegimeModel';
+import { PricePoint, Regime } from './types';
 
 const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'summary' | string>('summary');
+  const [activeTab, setActiveTab] = useState<'summary' | 'portfolio' | 'data' | 'statistical' | string>('summary');
   
-  const { priceData, regimes } = useMemo(() => parseData(), []);
+  const [data, setData] = useState<{ priceData: PricePoint[], regimes: Regime[] }>(() => parseData());
+
+  const { priceData, regimes } = data;
 
   const uniqueRegimeNames = useMemo(() => {
     const names = new Set<string>();
@@ -15,10 +21,10 @@ const App: React.FC = () => {
     return Array.from(names);
   }, [regimes]);
 
-  const activeRegimeName = useMemo(() => {
-    if (activeTab === 'summary') return null;
-    return activeTab;
-  }, [activeTab]);
+  const handleDataUpdate = (newPriceData: PricePoint[], newRegimes: Regime[]) => {
+    setData({ priceData: newPriceData, regimes: newRegimes });
+    setActiveTab('summary');
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -50,6 +56,42 @@ const App: React.FC = () => {
           >
             <i className="fas fa-home mr-2"></i>Summary
           </button>
+          
+          <button
+            onClick={() => setActiveTab('portfolio')}
+            className={`px-4 py-3 text-sm font-semibold transition-all border-b-2 whitespace-nowrap ${
+              activeTab === 'portfolio' 
+                ? 'border-emerald-600 text-emerald-600' 
+                : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+            }`}
+          >
+            <i className="fas fa-briefcase mr-2"></i>Optimizer
+          </button>
+
+          <button
+            onClick={() => setActiveTab('data')}
+            className={`px-4 py-3 text-sm font-semibold transition-all border-b-2 whitespace-nowrap ${
+              activeTab === 'data' 
+                ? 'border-orange-600 text-orange-600' 
+                : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+            }`}
+          >
+            <i className="fas fa-database mr-2"></i>Data
+          </button>
+
+          <button
+            onClick={() => setActiveTab('statistical')}
+            className={`px-4 py-3 text-sm font-semibold transition-all border-b-2 whitespace-nowrap ${
+              activeTab === 'statistical' 
+                ? 'border-purple-600 text-purple-600' 
+                : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
+            }`}
+          >
+            <i className="fas fa-microchip mr-2"></i>Statistical Model
+          </button>
+
+          <div className="h-6 w-px bg-slate-200 my-auto mx-2 self-center"></div>
+
           {uniqueRegimeNames.map(name => (
             <button
               key={name}
@@ -68,13 +110,27 @@ const App: React.FC = () => {
 
       {/* Main Content */}
       <main className="flex-1 container mx-auto px-4 py-8">
-        {activeTab === 'summary' ? (
+        {activeTab === 'summary' && (
           <SummaryDashboard priceData={priceData} regimes={regimes} />
-        ) : (
+        )}
+        
+        {activeTab === 'portfolio' && (
+          <PortfolioOptimizer priceData={priceData} regimes={regimes} />
+        )}
+
+        {activeTab === 'data' && (
+          <DataUpload onDataUpdate={handleDataUpdate} />
+        )}
+
+        {activeTab === 'statistical' && (
+          <StatisticalRegimeModel priceData={priceData} />
+        )}
+
+        {activeTab !== 'summary' && activeTab !== 'portfolio' && activeTab !== 'data' && activeTab !== 'statistical' && (
           <RegimeDetail 
-            regimeName={activeRegimeName!} 
+            regimeName={activeTab} 
             priceData={priceData} 
-            regimes={regimes.filter(r => r.name === activeRegimeName)} 
+            regimes={regimes.filter(r => r.name === activeTab)} 
           />
         )}
       </main>

@@ -4,6 +4,8 @@ export interface PricePoint {
   treasuries: number;
   gold: number;
   equities: number;
+  yield?: number;
+  cpi?: number;
   treasuryRet: number | null;
   goldRet: number | null;
   equityRet: number | null;
